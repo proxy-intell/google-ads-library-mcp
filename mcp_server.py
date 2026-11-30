@@ -23,12 +23,16 @@ This server provides access to Google's Ads Transparency Center (Search, Display
 Workflow:
 1. get_google_platform_id finds a brand's advertiser IDs and domains (pass the bare name or bare domain).
 2. get_google_ads returns an advertiser's ads by domain or advertiser_id.
-3. get_google_ad_details on an adUrl gives headlines, descriptions, image URLs and regions.
+3. get_google_ad_details on an adUrl, or a list of them, gives headlines, descriptions, image URLs and regions.
 4. analyze_ad_image / analyze_ad_video for creative analysis.
 
 Re-running get_google_ads for an advertiser 24h+ later reports which ads are new and how many
-dropped out since the last fetch. For a research job (competitor teardown, prospect lists,
-weekly competitor tracking) call get_playbook first and follow it.
+dropped out since the last fetch.
+
+get_playbook returns a written method for these jobs: script_writing (YouTube ad scripts),
+competitor_teardown (competitors' angles, offers), who_is_advertising (prospects running ads),
+ad_audit (one brand's ads for a pitch), creative_refs (swipe file), landing_teardown (pages behind ads),
+holiday_teardown (Black Friday, Christmas), competitor_watch (tracking).
 """
 
 IMAGE_ANALYSIS_PROMPT = """Analyze this ad image and extract:
@@ -98,7 +102,7 @@ def get_google_platform_id(brand_name: Union[str, List[str]]) -> Dict[str, Any]:
 
 
 @mcp.tool(
-  description="Retrieve currently running ads for a company from Google Ads Transparency Center. Use this tool to get ads for a company using their domain (e.g., 'nike.com') or advertiser ID. You can filter by topic (including political ads) and region. The result's changes block lists ads first shown in the last 7 days and, when the same advertiser was fetched with the same filters 24h+ ago, which ads are new since then and how many dropped out. For complete analysis of visual elements, colors, design, or image content, you MUST also use analyze_ad_image on the imageUrl from each ad's details.",
+  description="Retrieve currently running ads for a company from Google Ads Transparency Center. Use this tool to get ads for a company using their domain (e.g., 'nike.com') or advertiser ID. You can filter by topic (including political ads) and region. The result's changes block lists ads first shown in the last 7 days and, when the same advertiser was fetched with the same filters 24h+ ago, which ads are new since then and how many dropped out. get_google_ad_details returns each ad's variations and imageUrls, which analyze_ad_image takes.",
   annotations={
     "title": "Get Google Ads for Company",
     "readOnlyHint": True,
@@ -222,26 +226,26 @@ def get_google_ads(
 
 
 @mcp.tool(
-  description="Get detailed information about a specific Google ad including variations, regional stats, and impressions. Use this tool with the adUrl from get_google_ads to retrieve full ad details including all text variations, image URLs, headlines, and descriptions. Essential for analyzing ad content and extracting media URLs for visual analysis.",
+  description="Get detailed information about Google ads including variations, regional stats, and impressions. Pass one adUrl from get_google_ads, or a list of them. Returns all text variations, image URLs, YouTube URLs, headlines, and descriptions; imageUrl and youtubeUrl are what analyze_ad_image and analyze_ad_video take.",
   annotations={
     "title": "Get Google Ad Details",
     "readOnlyHint": True,
     "openWorldHint": True
   }
 )
-def get_google_ad_details(ad_url: str) -> Dict[str, Any]:
-    """Get detailed information about a specific Google ad.
+def get_google_ad_details(ad_url: Union[str, List[str]]) -> Dict[str, Any]:
+    """Get detailed information about one or more Google ads.
     
-    This endpoint retrieves comprehensive details about a specific ad from Google Ads Transparency Center,
+    This endpoint retrieves comprehensive details about ads from Google Ads Transparency Center,
     including all variations, regional statistics, and impression data. The ad_url should be obtained
     from the get_google_ads tool.
     
     Args:
-        ad_url: The URL of the ad from Google Ads Transparency Center.
+        ad_url: The URL of the ad from Google Ads Transparency Center, or a list of them.
                 Example: "https://adstransparency.google.com/advertiser/AR.../creative/CR..."
     
     Returns:
-        A dictionary containing:
+        For one URL, a dictionary containing:
         - success: Boolean indicating if the details were retrieved successfully
         - advertiserId: The advertiser's ID
         - creativeId: The creative's ID
@@ -252,7 +256,25 @@ def get_google_ad_details(ad_url: str) -> Dict[str, Any]:
         - creativeRegions: List of regions where the ad is shown
         - regionStats: Detailed statistics by region
         - error: Error details if the retrieval failed
+        For a list: success, message, results ({ad_url: the dictionary above}), error.
     """
+    if isinstance(ad_url, str):
+        return _ad_details(ad_url)
+    urls = list(dict.fromkeys(u.strip() for u in ad_url or [] if u and str(u).strip()))
+    if not urls:
+        return {"success": False, "message": "ad_url must be a non-empty URL or a list of them.", "results": {}, "error": "Missing ad URL"}
+    # One at a time: a failed URL keeps its error instead of reading as an ad without details.
+    results = {u: _ad_details(u) for u in urls}
+    ok = sum(r["success"] for r in results.values())
+    return {
+        "success": ok > 0,
+        "message": f"Retrieved details for {ok}/{len(urls)} ads." + "".join(f" {u}: {r['message']}" for u, r in results.items() if not r["success"]),
+        "results": results,
+        "error": None if ok else "All lookups failed",
+    }
+
+
+def _ad_details(ad_url: str) -> Dict[str, Any]:
     if not ad_url or not ad_url.strip():
         return {
             "success": False,
@@ -286,11 +308,15 @@ def get_google_ad_details(ad_url: str) -> Dict[str, Any]:
         }
         
         # Add message based on variations found
-        variations_count = len(result.get('variations', []))
-        if variations_count > 0:
-            result["message"] = f"Successfully retrieved ad details with {variations_count} variation(s)."
+        variations = result['variations']
+        if variations:
+            result["message"] = f"Successfully retrieved ad details with {len(variations)} variation(s)."
         else:
             result["message"] = "Ad details retrieved but no variations found."
+        # Some text ads carry no headline or description, only a rendered image of the ad.
+        if (result['format'] or '').lower() == 'text' and any(v.get('imageUrl') for v in variations) \
+                and not any(v.get('headline') or v.get('description') or v.get('allText') for v in variations):
+            result["message"] += " Google serves this ad's copy only as an image (no headline or description text): analyze_ad_image reads it from the variation's imageUrl."
         
         return result
         
@@ -367,7 +393,7 @@ def analyze_ad_image(media_url: str, brand_name: Optional[str] = None, ad_id: Op
 
 
 @mcp.tool(
-  description="REQUIRED for checking media cache status and storage usage. Use this tool when users ask about cache statistics, storage space used by cached media (images and videos), or how many files have been analyzed and cached. Essential for cache management and monitoring.",
+  description="Returns media cache status and storage usage: how many images and videos are cached, how much space they use, and how many have cached analysis.",
   annotations={
     "title": "Get Media Cache Statistics",
     "readOnlyHint": True,
@@ -414,7 +440,7 @@ def get_cache_stats() -> Dict[str, Any]:
 
 
 @mcp.tool(
-  description="REQUIRED for finding previously analyzed ad media (images and videos) in cache. Use this tool when users want to search for cached media by brand name, find media with people, search by colors, or filter by media type. Essential for retrieving past analysis results without re-downloading media.",
+  description="Searches previously analyzed ad media (images and videos) in the local cache by brand name, people, color or media type. Returns past analysis results without re-downloading media.",
   annotations={
     "title": "Search Cached Media",
     "readOnlyHint": True,
@@ -500,7 +526,7 @@ def search_cached_media(
 
 
 @mcp.tool(
-  description="REQUIRED for cleaning up old cached media files (images and videos) and freeing disk space. Use this tool when users want to remove old cached media, clean up storage space, or when cache becomes too large. Essential for cache maintenance and storage management.",
+  description="Deletes cached media files (images and videos) older than max_age_days to free disk space, and returns what was removed.",
   annotations={
     "title": "Cleanup Media Cache",
     "readOnlyHint": False,
@@ -633,7 +659,7 @@ YOUTUBE_URL = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/", re.
 
 
 @mcp.tool(
-  description="REQUIRED for analyzing video ads from Google. Pass the youtubeUrl from get_google_ad_details (Gemini reads YouTube directly) or a direct video file URL. Extracts visual storytelling, audio elements, pacing, scene transitions, brand messaging, and marketing strategy insights. Uses intelligent caching for efficiency and includes comprehensive video analysis.",
+  description="Analyzes Google video ads. Pass the youtubeUrl from get_google_ad_details (Gemini reads YouTube directly) or a direct video file URL. Extracts visual storytelling, audio elements, pacing, scene transitions, brand messaging, and marketing strategy insights. Uses intelligent caching for efficiency and includes comprehensive video analysis.",
   annotations={
     "title": "Analyze Ad Video Content",
     "readOnlyHint": True,
@@ -844,7 +870,7 @@ def analyze_ad_video(media_url: str, brand_name: Optional[str] = None, ad_id: Op
 
 
 @mcp.tool(
-  description="Load a playbook: the step-by-step method for an ad research job (which tool calls, what to look for, output format). Call it BEFORE starting when the request matches a job, then follow it. Jobs:\n" + "\n".join(f"- {job}: {trigger}" for job, trigger in TRIGGERS.items()),
+  description="Returns a written method for one ad research job: the tool calls it uses, what to look for, and an output format. Optional reference; the same text is published as MCP prompts. Jobs:\n" + "\n".join(f"- {job}: {trigger}" for job, trigger in TRIGGERS.items()),
   annotations={
     "title": "Get Analysis Playbook",
     "readOnlyHint": True,
@@ -852,7 +878,7 @@ def analyze_ad_video(media_url: str, brand_name: Optional[str] = None, ad_id: Op
   }
 )
 def get_playbook(job: str) -> str:
-    """Return the playbook text for a job: competitor_teardown, who_is_advertising, competitor_watch."""
+    """Return the playbook text for a job (see TRIGGERS in src/playbooks.py)."""
     key = job.strip().lower().replace(" ", "_").replace("-", "_")
     if key not in PLAYBOOKS:
         return f"Unknown job '{job}'. Valid jobs: {', '.join(PLAYBOOKS)}."
