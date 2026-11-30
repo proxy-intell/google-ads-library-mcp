@@ -12,7 +12,7 @@ This is a Model Context Protocol (MCP) server for the Google Ads Transparency Ce
 
 With this you can search Google's public ads transparency center for any company or brand, see what they're currently running and analyze their advertising. You can analyze ad images/text, analyze video ads with comprehensive insights, compare companies' strategies, and get insights into what's working in their campaigns.
 
-**New in v1.1:** look up any brand's advertiser ID by name (`get_google_platform_id`), "what changed since last fetch" on every `get_google_ads` pull, three built-in research playbooks, and video analysis on the current Gemini SDK and models. See the [changelog](CHANGELOG.md).
+**New in v1.2:** eight research playbooks (up from three), and `get_google_ad_details` takes a list of ads in one call. v1.1 added brand name lookup (`get_google_platform_id`) and "what changed since last fetch" on every `get_google_ads` pull. See the [changelog](CHANGELOG.md).
 
 Here's an example of what you can do when it's connected to Claude.
 
@@ -44,7 +44,7 @@ Prefer to run it yourself? The full self-host setup is documented below.
 | API keys | None, sign in with OAuth | ScrapeCreators, plus Gemini for video |
 | Brand name to advertiser ID lookup | ✅ | ✅ |
 | What changed since last fetch | ✅ | ✅ |
-| Research playbooks (teardowns, prospect lists, weekly tracking) | ✅ | ✅ |
+| Research playbooks (teardowns, audits, scripts, weekly tracking) | ✅ 12 | ✅ 8 (Google-only jobs) |
 | Competitor discovery and competitive brief | ✅ | ❌ |
 | Inline ad carousel | ✅ | ❌ |
 | ChatGPT and claude.ai | ✅ (ChatGPT app and Claude connector) | ❌ (they need a public OAuth server) |
@@ -82,7 +82,18 @@ Pull HubSpot's and Salesforce's Google ads. I'll ask again next week: tell me wh
 
 ### Playbooks
 
-Your MCP client's prompt menu now lists three playbooks: `competitor_teardown`, `who_is_advertising` and `competitor_watch`. Or just ask, and the model loads the right one with `get_playbook`:
+Your MCP client's prompt menu lists eight playbooks. Or just ask, and the model can load one with `get_playbook`:
+
+| Playbook | For |
+| --- | --- |
+| `script_writing` | YouTube ad scripts modelled on long-running video ads |
+| `competitor_teardown` | Competitors' angles, offers, formats and gaps |
+| `who_is_advertising` | Which businesses on a list run Google ads, with an opener for each |
+| `ad_audit` | One brand's ads against category leaders, for a pitch |
+| `creative_refs` | A swipe file of display and YouTube ads, grouped by pattern |
+| `landing_teardown` | The pages long-running ads send traffic to |
+| `holiday_teardown` | What brands ran for a season, week by week |
+| `competitor_watch` | What competitors launched and dropped since last time |
 
 ```plaintext
 Which of these dentists in Austin run Google ads? smiledental.com, austinfamilydentist.com, brightsmiles.com
@@ -257,12 +268,12 @@ This MCP server provides tools for interacting with Google Ads Transparency Cent
 
 | Tool Name              | Description                                        |
 | ---------------------- | -------------------------------------------------- |
-| `get_google_platform_id`  | **NEW** - Finds a brand's advertiser IDs and domains by name or domain (one or many brands) |
+| `get_google_platform_id`  | Finds a brand's advertiser IDs and domains by name or domain (one or many brands) |
 | `get_google_ads`          | Retrieves currently running ads for a company (by domain or advertiser ID), plus what changed since the last fetch |
-| `get_google_ad_details`   | Gets detailed information about a specific Google ad, including all variations and regional stats |
+| `get_google_ad_details`   | Gets detailed information about one Google ad or a list of them, including all variations and regional stats |
 | `analyze_ad_image`        | Returns the ad image to the model for visual analysis |
 | `analyze_ad_video`        | Analyzes a video ad with Gemini, straight from its YouTube URL (set `GEMINI_MODEL` to change the model) |
-| `get_playbook`            | **NEW** - Step-by-step method for a research job (also served as prompts) |
+| `get_playbook`            | Step-by-step method for a research job, eight jobs (also served as prompts) |
 | `get_cache_stats`         | Gets statistics about cached media (images and videos) and storage usage      |
 | `search_cached_media`     | Searches previously analyzed media by brand, colors, people, or media type    |
 | `cleanup_media_cache`     | Cleans up old cached media files to free disk space                           |

@@ -3,6 +3,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -23,6 +24,7 @@ media_cache_service.image_cache.cache_image = lambda **kw: None
 scrapecreators_service.time.sleep = lambda s: None
 
 import mcp_server
+from src.playbooks import PLAYBOOKS
 
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 ADS = [{"advertiserId": "AR1", "creativeId": "CR1", "format": "text", "adUrl": "https://adstransparency.google.com/advertiser/AR1/creative/CR1", "firstShown": "2026-11-18", "lastShown": "2026-11-19"}]
@@ -52,6 +54,10 @@ def fake_get(url, headers=None, params=None, timeout=None):
         if params["query"] == "Purina":
             return Resp(200, {"advertisers": [{"name": "Nestle Purina", "advertiser_id": "AR9", "region": "MX"}], "websites": [{"domain": "purina.com.mx"}]})
         return Resp(200, {"advertisers": [], "websites": []})
+    if url.endswith("/google/ad"):
+        if params["url"] == "bad":
+            return Resp(404, {})
+        return Resp(200, {"success": True, "format": "text", "variations": [{"imageUrl": "http://img"}]})
     if "company/ads" in url:
         first = sum("company/ads" in u for u, _ in calls) == 1
         return Resp(503) if first else Resp(200, {"success": True, "ads": ADS, "cursor": None})
@@ -63,9 +69,21 @@ requests.get = fake_get
 
 async def main():
     async with connect(mcp_server.mcp._mcp_server) as c:
-        tools = {t.name for t in (await c.list_tools()).tools}
-        assert {"get_google_platform_id", "get_google_ads", "get_playbook"} <= tools, tools
-        assert len((await c.list_prompts()).prompts) == 3
+        listed = {t.name: t for t in (await c.list_tools()).tools}
+        assert {"get_google_platform_id", "get_google_ads", "get_playbook"} <= set(listed), listed
+        assert len((await c.list_prompts()).prompts) == len(PLAYBOOKS) == 8
+
+        # Descriptions say what a tool returns, never how the model must behave.
+        for text in [mcp_server.INSTRUCTIONS] + [t.description for t in listed.values()]:
+            for pat in (r"\bMUST\b", r"\bREQUIRED\b", r"\bALWAYS\b", r"BEFORE starting", r"follow it", r"get_playbook first"):
+                assert not re.search(pat, text), (pat, text[:60])
+
+        # Every name(param=...) call in a playbook uses a real tool and real params.
+        for job, text in PLAYBOOKS.items():
+            for name, args in re.findall(r"(\w+)\(([^()]*=[^()]*)\)", text):
+                assert name in listed, (job, name)
+                for param in re.findall(r"(\w+)=", args):
+                    assert param in listed[name].inputSchema["properties"], (job, name, param)
 
         r = await c.call_tool("get_playbook", {"job": "competitor watch"})
         assert r.content[0].text.startswith("PLAYBOOK: competitor_watch")
@@ -80,6 +98,14 @@ async def main():
         assert r["success"] and len(r["ads"]) == 1, r
         assert "baseline saved" in r["changes"]["note"], r["changes"]
         assert sum("company/ads" in u for u, _ in calls) == 2
+
+        # A list of ad URLs: each keeps its own result, a failed one keeps its error.
+        r = json.loads((await c.call_tool("get_google_ad_details", {"ad_url": ["https://ad/1", "bad", "https://ad/1"]})).content[0].text)
+        assert r["success"] and list(r["results"]) == ["https://ad/1", "bad"], r
+        assert r["results"]["bad"]["error"] == "Network error: 404" and "1/2" in r["message"], r
+        assert "only as an image" in r["results"]["https://ad/1"]["message"], r
+        r = json.loads((await c.call_tool("get_google_ad_details", {"ad_url": "https://ad/1"})).content[0].text)
+        assert r["success"] and r["format"] == "text", r
 
         # The image comes back as an image block the model can see.
         r = await c.call_tool("analyze_ad_image", {"media_url": "http://img"})
