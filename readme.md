@@ -8,9 +8,16 @@
 > [!WARNING]
 > This repo is the open-source, self-hosted Google server, for personal use and tinkering. It covers one platform, you pay ScrapeCreators for every call (about $1.88 per 1,000 after 100 free credits), and it doesn't get every feature hosted Proxy has. For client work or a team, [use hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
 
-This is a Model Context Protocol (MCP) server for the Google Ads Transparency Center.
+**Google Ads Library MCP** is an open-source [Model Context Protocol](https://modelcontextprotocol.io) server that connects Claude, Cursor and other AI assistants to the **Google Ads Transparency Center**: the ads any advertiser runs on Google Search, Display, YouTube, Shopping and Maps. Look up a brand by name or domain, pull its live ads with every text variation, and have your AI analyze the YouTube videos, display images, headlines and landing pages. A self-hosted alternative to paid ad spy tools for Google and YouTube ad research.
 
-With this you can search Google's public ads transparency center for any company or brand, see what they're currently running and analyze their advertising. You can analyze ad images/text, analyze video ads with comprehensive insights, compare companies' strategies, and get insights into what's working in their campaigns.
+### What you can do
+
+- **See any brand's Google ads:** look up its advertiser ID by name or domain (`"nike.com"`), then pull what it runs now, filtered by region and topic.
+- **See competitors' YouTube ads:** every video ad with its YouTube URL, and a Gemini breakdown of the hook, storytelling, pacing and messaging straight from that URL.
+- **Read every variation:** `get_google_ad_details` returns all headlines, descriptions, images and regional stats for one ad or a list of them.
+- **Analyze display ads:** your AI sees the image itself, with a checklist for hooks, people, brand elements and colors.
+- **Track competitors:** fetch an advertiser again a day or more later and see which ads are new and how many stopped.
+- **Run a research playbook:** YouTube scripts, competitor teardowns, prospect lists, ad audits, swipe files, landing page and holiday teardowns, weekly competitor watch.
 
 **New in v1.2:** eight research playbooks (up from three), and `get_google_ad_details` takes a list of ads in one call. v1.1 added brand name lookup (`get_google_platform_id`) and "what changed since last fetch" on every `get_google_ads` pull. See the [changelog](CHANGELOG.md).
 
@@ -334,6 +341,9 @@ Yes. `get_google_ads` returns a brand's YouTube video ads with the rest of its G
 
 **Can I compare a brand's Google ads with its Meta, LinkedIn and TikTok ads?**
 Run the other self-hosted servers side by side, or use [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): one connection covers all four, plus organic TikTok and Instagram videos and competitor discovery.
+
+**Can I search Google ads by keyword instead of brand?**
+The Google Ads Transparency Center is searched by advertiser or domain, not by keyword. To find advertisers by topic, use keyword search in the [Facebook Ads Library MCP](https://github.com/proxy-intell/facebook-ads-library-mcp) or [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp), then look those brands up here.
 
 **Should I self-host or use the hosted version?**
 Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) if you just want fast, reliable access to Google Ads Transparency Center data with zero maintenance — this fits most users. Self-host only if you want to modify or extend the server code yourself.
