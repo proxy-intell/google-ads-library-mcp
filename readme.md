@@ -1,4 +1,4 @@
-[![Proxy — Google Ads Library Hosted MCP](assets/banner.png)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)
+[![Proxy: Google Ads Library Hosted MCP](assets/banner.png)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)
 
 # Google Ads Library MCP Server
 
@@ -19,6 +19,9 @@
 - **Track competitors:** fetch an advertiser again a day or more later and see which ads are new and how many stopped.
 - **Run a research playbook:** YouTube scripts, competitor teardowns, prospect lists, ad audits, swipe files, landing page and holiday teardowns, weekly competitor watch.
 
+> [!NOTE]
+> **Researching more than Google?** The same self-hosted setup covers the other libraries: [Facebook Ads Library MCP](https://github.com/proxy-intell/facebook-ads-library-mcp) · [LinkedIn Ads Library MCP](https://github.com/proxy-intell/linkedin-ads-library-mcp) · [TikTok Ads Library MCP](https://github.com/proxy-intell/tiktok-ads-library-mcp). Run them side by side, or get all four plus organic TikTok and Instagram video in one connection with [hosted Proxy](https://useproxy.dev/welcome?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
+
 **New in v1.2:** eight research playbooks (up from three), and `get_google_ad_details` takes a list of ads in one call. v1.1 added brand name lookup (`get_google_platform_id`) and "what changed since last fetch" on every `get_google_ads` pull. See the [changelog](CHANGELOG.md).
 
 Here's an example of what you can do when it's connected to Claude.
@@ -31,12 +34,12 @@ https://github.com/user-attachments/assets/a47aa689-e89d-4d4b-9df7-6eb3a81937ee
 
 ## Hosted Version (Recommended)
 
-**The easiest way to use the Google Ads Library MCP is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).** No API keys, no Gemini key, no Python, no server to run — just connect and start querying.
+**The easiest way to use the Google Ads Library MCP is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).** No API keys, no Gemini key, no Python, no server to run. Just connect and start querying.
 
-- ⚡ **Zero setup** — nothing to install, configure, or maintain
-- 🔑 **No API keys** — skip the ScrapeCreators and Gemini keys entirely
-- 🔌 **Works everywhere** — ChatGPT, Claude, Cursor, Manus, and anywhere else that supports MCP
-- 🚀 **Always up to date** — new tools and fixes ship automatically
+- ⚡ **Zero setup:** nothing to install, configure, or maintain
+- 🔑 **No API keys:** skip the ScrapeCreators and Gemini keys entirely
+- 🔌 **Works everywhere:** ChatGPT, Claude, Cursor, Manus, and anywhere else that supports MCP
+- 🚀 **Always up to date:** new tools and fixes ship automatically
 
 👉 **[Get started for free at useproxy.dev →](https://useproxy.dev/me/selfhost-google?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)**
 
@@ -322,7 +325,7 @@ For additional Claude Desktop integration troubleshooting, see the [MCP document
 ## FAQ
 
 **What is the easiest way to use the Google Ads Library MCP?**
-The easiest way is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp). It requires no API keys, no installation, and no server — you connect it to ChatGPT, Claude, Cursor, or any MCP client and start querying immediately. You can [start for free](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
+The easiest way is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp). It requires no API keys, no installation, and no server: you connect it to ChatGPT, Claude, Cursor, or any MCP client and start querying immediately. You can [start for free](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
 
 **Do I need an API key to use this MCP?**
 Only if you self-host. The [hosted version at useproxy.dev](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) handles all data access for you, so no ScrapeCreators or Gemini keys are needed. Self-hosting requires a `SCRAPECREATORS_API_KEY` (and a Gemini key for video analysis).
@@ -331,7 +334,7 @@ Only if you self-host. The [hosted version at useproxy.dev](https://useproxy.dev
 The hosted version works with ChatGPT, Claude (desktop, web and mobile), Cursor, Manus and any other MCP client. The self-hosted version works with local MCP clients such as Claude Desktop, Claude Code and Cursor, or as a remote server with a bearer token (see [Deploy to the cloud](#deploy-to-the-cloud)).
 
 **Is there a free version?**
-Yes — the [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
+Yes. The [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
 
 **What is the Google Ads Transparency Center?**
 Google's public library of ads running on Search, Display, YouTube, Shopping and Maps, searchable by advertiser. This server lets an AI assistant query it directly and analyze the creatives.
@@ -346,7 +349,7 @@ Run the other self-hosted servers side by side, or use [hosted Proxy](https://us
 The Google Ads Transparency Center is searched by advertiser or domain, not by keyword. To find advertisers by topic, use keyword search in the [Facebook Ads Library MCP](https://github.com/proxy-intell/facebook-ads-library-mcp) or [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp), then look those brands up here.
 
 **Should I self-host or use the hosted version?**
-Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) if you just want fast, reliable access to Google Ads Transparency Center data with zero maintenance — this fits most users. Self-host only if you want to modify or extend the server code yourself.
+Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) if you just want fast, reliable access to Google Ads Transparency Center data with zero maintenance, which fits most users. Self-host only if you want to modify or extend the server code yourself.
 
 ---
 
