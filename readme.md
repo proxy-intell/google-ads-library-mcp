@@ -1,16 +1,26 @@
-[![Proxy — Google Ads Library Hosted MCP](assets/banner.png)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)
+[![Proxy: Google Ads Library Hosted MCP](assets/banner.png)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)
 
 # Google Ads Library MCP Server
 
 > [!TIP]
-> **[Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) (useproxy.dev) is the free hosted version of this server.** One connection gives ChatGPT, Claude, Cursor and any MCP client live ads from the Meta, Google, LinkedIn and TikTok (EU) ad libraries, with no API keys and 20 free credits a day. **[Use it in 2 minutes →](https://useproxy.dev/me/selfhost-google?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)**
+> **[Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) (useproxy.dev) is the free hosted version of this server.** One connection gives ChatGPT, Claude, Cursor and any MCP client live ads from the Meta, Google, LinkedIn and TikTok (EU) ad libraries plus trending organic TikTok and Instagram videos, with no API keys and 20 free credits a day. **[Use it in 2 minutes →](https://useproxy.dev/me/selfhost-google?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)**
 
 > [!WARNING]
 > This repo is the open-source, self-hosted Google server, for personal use and tinkering. It covers one platform, you pay ScrapeCreators for every call (about $1.88 per 1,000 after 100 free credits), and it doesn't get every feature hosted Proxy has. For client work or a team, [use hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
 
-This is a Model Context Protocol (MCP) server for the Google Ads Transparency Center.
+**Google Ads Library MCP** is an open-source [Model Context Protocol](https://modelcontextprotocol.io) server that connects Claude, Cursor and other AI assistants to the **Google Ads Transparency Center**: the ads any advertiser runs on Google Search, Display, YouTube, Shopping and Maps. Look up a brand by name or domain, pull its live ads with every text variation, and have your AI analyze the YouTube videos, display images, headlines and landing pages. A self-hosted alternative to paid ad spy tools for Google and YouTube ad research.
 
-With this you can search Google's public ads transparency center for any company or brand, see what they're currently running and analyze their advertising. You can analyze ad images/text, analyze video ads with comprehensive insights, compare companies' strategies, and get insights into what's working in their campaigns.
+### What you can do
+
+- **See any brand's Google ads:** look up its advertiser ID by name or domain (`"nike.com"`), then pull what it runs now, filtered by region and topic.
+- **See competitors' YouTube ads:** every video ad with its YouTube URL, and a Gemini breakdown of the hook, storytelling, pacing and messaging straight from that URL.
+- **Read every variation:** `get_google_ad_details` returns all headlines, descriptions, images and regional stats for one ad or a list of them.
+- **Analyze display ads:** your AI sees the image itself, with a checklist for hooks, people, brand elements and colors.
+- **Track competitors:** fetch an advertiser again a day or more later and see which ads are new and how many stopped.
+- **Run a research playbook:** YouTube scripts, competitor teardowns, prospect lists, ad audits, swipe files, landing page and holiday teardowns, weekly competitor watch.
+
+> [!NOTE]
+> **Researching more than Google?** The same self-hosted setup covers the other libraries: [Facebook Ads Library MCP](https://github.com/proxy-intell/facebook-ads-library-mcp) · [LinkedIn Ads Library MCP](https://github.com/proxy-intell/linkedin-ads-library-mcp) · [TikTok Ads Library MCP](https://github.com/proxy-intell/tiktok-ads-library-mcp). Run them side by side, or get all four plus organic TikTok and Instagram video in one connection with [hosted Proxy](https://useproxy.dev/welcome?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
 
 **New in v1.2:** eight research playbooks (up from three), and `get_google_ad_details` takes a list of ads in one call. v1.1 added brand name lookup (`get_google_platform_id`) and "what changed since last fetch" on every `get_google_ads` pull. See the [changelog](CHANGELOG.md).
 
@@ -24,12 +34,12 @@ https://github.com/user-attachments/assets/a47aa689-e89d-4d4b-9df7-6eb3a81937ee
 
 ## Hosted Version (Recommended)
 
-**The easiest way to use the Google Ads Library MCP is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).** No API keys, no Gemini key, no Python, no server to run — just connect and start querying.
+**The easiest way to use the Google Ads Library MCP is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).** No API keys, no Gemini key, no Python, no server to run. Just connect and start querying.
 
-- ⚡ **Zero setup** — nothing to install, configure, or maintain
-- 🔑 **No API keys** — skip the ScrapeCreators and Gemini keys entirely
-- 🔌 **Works everywhere** — ChatGPT, Claude, Cursor, Manus, and anywhere else that supports MCP
-- 🚀 **Always up to date** — new tools and fixes ship automatically
+- ⚡ **Zero setup:** nothing to install, configure, or maintain
+- 🔑 **No API keys:** skip the ScrapeCreators and Gemini keys entirely
+- 🔌 **Works everywhere:** ChatGPT, Claude, Cursor, Manus, and anywhere else that supports MCP
+- 🚀 **Always up to date:** new tools and fixes ship automatically
 
 👉 **[Get started for free at useproxy.dev →](https://useproxy.dev/me/selfhost-google?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp)**
 
@@ -47,6 +57,8 @@ Prefer to run it yourself? The full self-host setup is documented below.
 | Research playbooks (teardowns, audits, scripts, weekly tracking) | ✅ 12 | ✅ 8 (Google-only jobs) |
 | Competitor discovery and competitive brief | ✅ | ❌ |
 | Inline ad carousel | ✅ | ❌ |
+| Organic TikTok and Instagram video search (trends, hooks, creator baselines) | ✅ | ❌ |
+| Creative downloads and shareable ad pages | ✅ | ❌ |
 | ChatGPT and claude.ai | ✅ (ChatGPT app and Claude connector) | ❌ (they need a public OAuth server) |
 | Claude Desktop, Claude Code, Cursor | ✅ | ✅ |
 | Setup and updates | None, managed for you | Python or Docker; `git pull` for updates |
@@ -313,7 +325,7 @@ For additional Claude Desktop integration troubleshooting, see the [MCP document
 ## FAQ
 
 **What is the easiest way to use the Google Ads Library MCP?**
-The easiest way is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp). It requires no API keys, no installation, and no server — you connect it to ChatGPT, Claude, Cursor, or any MCP client and start querying immediately. You can [start for free](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
+The easiest way is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp). It requires no API keys, no installation, and no server: you connect it to ChatGPT, Claude, Cursor, or any MCP client and start querying immediately. You can [start for free](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp).
 
 **Do I need an API key to use this MCP?**
 Only if you self-host. The [hosted version at useproxy.dev](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) handles all data access for you, so no ScrapeCreators or Gemini keys are needed. Self-hosting requires a `SCRAPECREATORS_API_KEY` (and a Gemini key for video analysis).
@@ -322,16 +334,49 @@ Only if you self-host. The [hosted version at useproxy.dev](https://useproxy.dev
 The hosted version works with ChatGPT, Claude (desktop, web and mobile), Cursor, Manus and any other MCP client. The self-hosted version works with local MCP clients such as Claude Desktop, Claude Code and Cursor, or as a remote server with a bearer token (see [Deploy to the cloud](#deploy-to-the-cloud)).
 
 **Is there a free version?**
-Yes — the [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
+Yes. The [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
+
+**What is the Google Ads Transparency Center?**
+Google's public library of ads running on Search, Display, YouTube, Shopping and Maps, searchable by advertiser. This server lets an AI assistant query it directly and analyze the creatives.
+
+**Can I see a competitor's YouTube ads?**
+Yes. `get_google_ads` returns a brand's YouTube video ads with the rest of its Google ads, and `analyze_ad_video` transcribes and breaks one down straight from its YouTube URL.
+
+**Can I compare a brand's Google ads with its Meta, LinkedIn and TikTok ads?**
+Run the other self-hosted servers side by side, or use [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): one connection covers all four, plus organic TikTok and Instagram videos and competitor discovery.
+
+**Can I search Google ads by keyword instead of brand?**
+The Google Ads Transparency Center is searched by advertiser or domain, not by keyword. To find advertisers by topic, use keyword search in the [Facebook Ads Library MCP](https://github.com/proxy-intell/facebook-ads-library-mcp) or [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp), then look those brands up here.
 
 **Should I self-host or use the hosted version?**
-Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) if you just want fast, reliable access to Google Ads Transparency Center data with zero maintenance — this fits most users. Self-host only if you want to modify or extend the server code yourself.
+Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp) if you just want fast, reliable access to Google Ads Transparency Center data with zero maintenance, which fits most users. Self-host only if you want to modify or extend the server code yourself.
 
 ---
 
 ## Feedback
 
 Your feedback will be massively appreciated. Please [tell us](mailto:support@useproxy.dev) which features on that list you like to see next or request entirely new ones.
+
+---
+
+## Agent skills
+
+The same research methods ship as agent skills (`SKILL.md`) for hosted Proxy:
+
+- [Competitor ad teardown](https://useproxy.dev/playbooks/competitor-ad-teardown?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): angles, hooks, offers, formats and gaps
+- [Ad script writing](https://useproxy.dev/playbooks/ad-script-writing?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): original scripts on structures that have run for months
+- [Winning product research](https://useproxy.dev/playbooks/winning-product-research?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): products other stores are scaling with ads
+- [Product validation](https://useproxy.dev/playbooks/product-validation?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): go or no-go on a product, niche or market
+- [Digital offer research](https://useproxy.dev/playbooks/digital-offer-research?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): courses and info offers that keep paying for ads
+- [Who is advertising](https://useproxy.dev/playbooks/who-is-advertising?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): which businesses on a list run ads, with an opener
+- [Brand ad audit](https://useproxy.dev/playbooks/brand-ad-audit?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): one brand against category leaders, for a pitch
+- [Ad swipe file](https://useproxy.dev/playbooks/ad-swipe-file?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): references grouped by visual pattern
+- [Landing page teardown](https://useproxy.dev/playbooks/landing-page-teardown?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): the pages long-running ads send traffic to
+- [Holiday ad campaigns](https://useproxy.dev/playbooks/holiday-ad-campaigns?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): what brands ran for a season, week by week
+- [Competitor ad watch](https://useproxy.dev/playbooks/competitor-ad-watch?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): what competitors launched, dropped and kept
+- [Creative brief contact sheet](https://useproxy.dev/playbooks/creative-brief-contact-sheet?utm_source=github&utm_medium=readme&utm_campaign=google-ads-library-mcp): a brief with its reference ads on one grid
+
+Install them with the [Claude plugin](https://github.com/proxy-intell/claude-plugin), the [Cursor plugin](https://github.com/proxy-intell/cursor-plugin) or the [agent plugins](https://github.com/proxy-intell/proxy-agent-plugins) (Hermes, OpenClaw), or fetch them from the [skills index](https://useproxy.dev/.well-known/agent-skills/index.json).
 
 ---
 
