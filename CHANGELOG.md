@@ -1,5 +1,12 @@
 # Changelog
 
+v1.2.1 · Dec 24 · Google
+
+## `npx` install works on a stock Python
+
+### fixed
+- **`npx` install works on a stock Python:** the first launch installs the Python packages into its own virtual environment, so Homebrew, Debian and Ubuntu Pythons no longer block it. Set `PYTHON_PATH` to use your own.
+
 v1.2.0 · Nov 30 · Google
 
 ## Eight playbooks, and ad details in one call
